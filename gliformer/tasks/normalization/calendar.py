@@ -21,8 +21,11 @@ import math
 import torch
 
 from .values import FAMILY_DATE, FAMILY_DATETIME, FAMILY_TIME
-
-_MONTH_DAYS = torch.tensor([31, 28, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31])
+_MONTH_DAYS = torch.tensor(
+    [31, 28, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31],
+    dtype=torch.long,
+    device="cpu",
+)
 _NEG = -1e30
 
 
@@ -30,7 +33,7 @@ def _month_lengths(years: torch.Tensor) -> torch.Tensor:
     """``(Y, 12)`` days per month for proleptic Gregorian ``years``."""
 
     leap = (years % 4 == 0) & ((years % 100 != 0) | (years % 400 == 0))
-    lengths = _MONTH_DAYS.unsqueeze(0).repeat(years.numel(), 1)
+    lengths = _MONTH_DAYS.to(device=years.device).unsqueeze(0).repeat(years.numel(), 1) 
     lengths[:, 1] += leap.long()
     return lengths
 
@@ -39,7 +42,7 @@ def _ymd_mask(years: torch.Tensor) -> torch.Tensor:
     """``(Y, 12, 31)`` valid (month, day) per year."""
 
     lengths = _month_lengths(years)
-    days = torch.arange(1, 32)
+    days = torch.arange(1, 32, device=lengths.device)
     return days[None, None, :] <= lengths[:, :, None]
 
 
