@@ -13,11 +13,11 @@ from typing import Any
 import torch
 from torch import nn
 from torch.nn import functional as F
-
+import math
 
 def _validated_eps(value: float) -> float:
     value = float(value)
-    if not torch.isfinite(torch.tensor(value)) or value <= 0.0:
+    if not math.isfinite(value) or value <= 0.0:
         raise ValueError("anchor normalization eps must be finite and positive")
     return value
 
